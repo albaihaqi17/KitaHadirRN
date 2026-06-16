@@ -1,4 +1,4 @@
-// Beranda: jam live, status absen hari ini, streak kehadiran, dan grafik 7 hari terakhir.
+// Home: live clock, today's check-in status, attendance streak, and last-7-days chart.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -9,7 +9,7 @@ import { getAttendanceByOwner } from '../db/database';
 import { useAuth } from '../context/AuthContext';
 
 const dayKey = (d) => new Date(d).toISOString().slice(0, 10);
-const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function DashboardScreen() {
   const c = useColors();
@@ -18,7 +18,7 @@ export default function DashboardScreen() {
   const [records, setRecords] = useState([]);
   const [now, setNow] = useState(new Date());
 
-  // Jam digital live.
+  // Live digital clock.
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
@@ -28,13 +28,13 @@ export default function DashboardScreen() {
     (async () => setRecords(await getAttendanceByOwner(username)))();
   }, [username]));
 
-  // Hitung statistik dari data.
+  // Compute statistics from the data.
   const stats = useMemo(() => {
     const days = new Set(records.map((r) => dayKey(r.tanggal)));
     const today = dayKey(new Date());
-    const absenHariIni = days.has(today);
+    const checkedInToday = days.has(today);
 
-    // Streak: hitung mundur dari hari ini selama masih ada absensi berturut-turut.
+    // Streak: count backwards from today while consecutive days have attendance.
     let streak = 0;
     const cursor = new Date();
     while (days.has(dayKey(cursor))) {
@@ -42,7 +42,7 @@ export default function DashboardScreen() {
       cursor.setDate(cursor.getDate() - 1);
     }
 
-    // Grafik 7 hari terakhir.
+    // Last 7 days chart.
     const week = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
@@ -55,79 +55,79 @@ export default function DashboardScreen() {
     }
     const maxCount = Math.max(1, ...week.map((w) => w.count));
 
-    // Jam masuk & pulang hari ini (untuk fitur check-in / check-out).
+    // Today's check-in & check-out times (for the check-in / check-out feature).
     const todayRecords = records.filter((r) => dayKey(r.tanggal) === today);
-    const masukList = todayRecords.filter((r) => r.jenis === 'Masuk').map((r) => new Date(r.tanggal));
-    const pulangList = todayRecords.filter((r) => r.jenis === 'Pulang').map((r) => new Date(r.tanggal));
-    const jamMasuk = masukList.length ? new Date(Math.min(...masukList)) : null;
-    const jamPulang = pulangList.length ? new Date(Math.max(...pulangList)) : null;
-    let durasi = null;
-    if (jamMasuk && jamPulang && jamPulang > jamMasuk) {
-      const menit = Math.round((jamPulang - jamMasuk) / 60000);
-      durasi = `${Math.floor(menit / 60)}j ${menit % 60}m`;
+    const inList = todayRecords.filter((r) => r.jenis === 'Check In').map((r) => new Date(r.tanggal));
+    const outList = todayRecords.filter((r) => r.jenis === 'Check Out').map((r) => new Date(r.tanggal));
+    const checkInTime = inList.length ? new Date(Math.min(...inList)) : null;
+    const checkOutTime = outList.length ? new Date(Math.max(...outList)) : null;
+    let duration = null;
+    if (checkInTime && checkOutTime && checkOutTime > checkInTime) {
+      const mins = Math.round((checkOutTime - checkInTime) / 60000);
+      duration = `${Math.floor(mins / 60)}h ${mins % 60}m`;
     }
 
-    return { absenHariIni, streak, week, maxCount, total: records.length, jamMasuk, jamPulang, durasi };
+    return { checkedInToday, streak, week, maxCount, total: records.length, checkInTime, checkOutTime, duration };
   }, [records]);
 
-  const jamFmt = (d) => d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+  const timeFmt = (d) => d ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '--:--';
 
-  const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const clock = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 16 }}>
       <Animated.View entering={FadeInDown.duration(450)} style={styles.clockCard}>
-        <Text style={styles.hello}>Halo, {username} 👋</Text>
-        <Text style={styles.clock}>{jam}</Text>
-        <Text style={styles.date}>{tanggal}</Text>
+        <Text style={styles.hello}>Hello, {username} 👋</Text>
+        <Text style={styles.clock}>{clock}</Text>
+        <Text style={styles.date}>{dateStr}</Text>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(100).duration(450)}
-        style={[styles.statusCard, { backgroundColor: stats.absenHariIni ? c.success : c.card }]}>
+        style={[styles.statusCard, { backgroundColor: stats.checkedInToday ? c.success : c.card }]}>
         <Ionicons
-          name={stats.absenHariIni ? 'checkmark-circle' : 'alert-circle-outline'}
+          name={stats.checkedInToday ? 'checkmark-circle' : 'alert-circle-outline'}
           size={28}
-          color={stats.absenHariIni ? '#fff' : c.textMuted}
+          color={stats.checkedInToday ? '#fff' : c.textMuted}
         />
-        <Text style={[styles.statusText, { color: stats.absenHariIni ? '#fff' : c.text }]}>
-          {stats.absenHariIni ? 'Kamu sudah absen hari ini' : 'Kamu belum absen hari ini'}
+        <Text style={[styles.statusText, { color: stats.checkedInToday ? '#fff' : c.text }]}>
+          {stats.checkedInToday ? "You've checked in today" : "You haven't checked in today"}
         </Text>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(130).duration(450)} style={styles.checkCard}>
         <View style={styles.checkItem}>
           <Ionicons name="log-in-outline" size={22} color={c.success} />
-          <Text style={styles.checkLabel}>Masuk</Text>
-          <Text style={styles.checkTime}>{jamFmt(stats.jamMasuk)}</Text>
+          <Text style={styles.checkLabel}>Check In</Text>
+          <Text style={styles.checkTime}>{timeFmt(stats.checkInTime)}</Text>
         </View>
         <View style={styles.checkDivider} />
         <View style={styles.checkItem}>
           <Ionicons name="log-out-outline" size={22} color={c.danger} />
-          <Text style={styles.checkLabel}>Pulang</Text>
-          <Text style={styles.checkTime}>{jamFmt(stats.jamPulang)}</Text>
+          <Text style={styles.checkLabel}>Check Out</Text>
+          <Text style={styles.checkTime}>{timeFmt(stats.checkOutTime)}</Text>
         </View>
         <View style={styles.checkDivider} />
         <View style={styles.checkItem}>
           <Ionicons name="time-outline" size={22} color={c.primary} />
-          <Text style={styles.checkLabel}>Durasi</Text>
-          <Text style={styles.checkTime}>{stats.durasi || '--'}</Text>
+          <Text style={styles.checkLabel}>Duration</Text>
+          <Text style={styles.checkTime}>{stats.duration || '--'}</Text>
         </View>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(150).duration(450)} style={styles.statRow}>
         <View style={styles.statBox}>
           <Text style={styles.statNum}>{stats.streak}</Text>
-          <Text style={styles.statLabel}>Hari beruntun</Text>
+          <Text style={styles.statLabel}>Day streak</Text>
         </View>
         <View style={styles.statBox}>
           <Text style={styles.statNum}>{stats.total}</Text>
-          <Text style={styles.statLabel}>Total absensi</Text>
+          <Text style={styles.statLabel}>Total records</Text>
         </View>
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(200).duration(450)} style={styles.chartCard}>
-        <Text style={styles.chartTitle}>7 hari terakhir</Text>
+        <Text style={styles.chartTitle}>Last 7 days</Text>
         <View style={styles.chart}>
           {stats.week.map((w, i) => (
             <View key={i} style={styles.barCol}>

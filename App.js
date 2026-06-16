@@ -1,4 +1,4 @@
-// Titik masuk aplikasi: inisialisasi database & atur navigasi berdasarkan status login.
+// App entry point: initialize the database & route based on login state.
 import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
@@ -35,14 +35,14 @@ function Router() {
       ) : (
         <>
           <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Daftar' }} />
+          <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Sign up' }} />
         </>
       )}
     </Stack.Navigator>
   );
 }
 
-// Bagian dalam: butuh akses tema, jadi diletakkan di dalam ThemeProvider.
+// Inner part: needs theme access, so it lives inside ThemeProvider.
 function AppInner() {
   const { isDark } = useTheme();
   const [ready, setReady] = useState(false);

@@ -1,4 +1,4 @@
-// Layar akun: info pengguna, total absensi, pengatur tema, pengingat, dan logout.
+// Account screen: user info, total records, theme switcher, reminder, and logout.
 import React, { useCallback, useState, useMemo, useEffect } from 'react';
 import { View, Text, StyleSheet, Alert, Pressable, Switch, Platform } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -13,9 +13,9 @@ import { useAuth } from '../context/AuthContext';
 import PressableScale from '../components/PressableScale';
 
 const THEME_OPTIONS = [
-  { key: 'system', label: 'Sistem', icon: 'phone-portrait-outline' },
-  { key: 'light', label: 'Terang', icon: 'sunny-outline' },
-  { key: 'dark', label: 'Gelap', icon: 'moon-outline' },
+  { key: 'system', label: 'System', icon: 'phone-portrait-outline' },
+  { key: 'light', label: 'Light', icon: 'sunny-outline' },
+  { key: 'dark', label: 'Dark', icon: 'moon-outline' },
 ];
 
 const REMINDER_KEY = 'reminder_enabled';
@@ -36,7 +36,7 @@ export default function AccountScreen() {
     (async () => setTotal(await countAttendanceByOwner(username)))();
   }, [username]));
 
-  // Pulihkan pengaturan pengingat.
+  // Restore reminder settings.
   useEffect(() => {
     (async () => {
       const on = await AsyncStorage.getItem(REMINDER_KEY);
@@ -56,11 +56,11 @@ export default function AccountScreen() {
     if (value) {
       const ok = await requestNotificationPermission();
       if (!ok) {
-        Alert.alert('Izin ditolak', 'Aktifkan izin notifikasi di Pengaturan untuk memakai pengingat.');
+        Alert.alert('Permission denied', 'Enable notification permission in Settings to use reminders.');
         return;
       }
       await scheduleDailyReminder(reminderTime.getHours(), reminderTime.getMinutes());
-      Alert.alert('Pengingat aktif', `Anda akan diingatkan setiap hari pukul ${fmt(reminderTime)}.`);
+      Alert.alert('Reminder on', `You will be reminded every day at ${fmt(reminderTime)}.`);
     } else {
       await cancelReminder();
     }
@@ -79,9 +79,9 @@ export default function AccountScreen() {
   };
 
   const confirmLogout = () => {
-    Alert.alert('Yakin ingin keluar?', '', [
-      { text: 'Batal', style: 'cancel' },
-      { text: 'Keluar', style: 'destructive', onPress: () => { haptic.medium(); logOut(); } },
+    Alert.alert('Log out?', '', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: () => { haptic.medium(); logOut(); } },
     ]);
   };
 
@@ -93,25 +93,25 @@ export default function AccountScreen() {
         <Ionicons name="person-circle" size={56} color={c.primary} />
         <View>
           <Text style={styles.username}>{username}</Text>
-          <Text style={styles.sub}>Pengguna KitaHadir</Text>
+          <Text style={styles.sub}>KitaHadir user</Text>
         </View>
       </View>
 
-      <Text style={styles.section}>STATISTIK</Text>
+      <Text style={styles.section}>STATISTICS</Text>
       <View style={styles.stat}>
-        <Text style={{ color: c.text }}>Total absensi</Text>
+        <Text style={{ color: c.text }}>Total records</Text>
         <Text style={{ fontWeight: '600', color: c.text }}>{total}</Text>
       </View>
 
-      <Text style={styles.section}>PENGINGAT ABSEN</Text>
+      <Text style={styles.section}>ATTENDANCE REMINDER</Text>
       <View style={styles.card}>
         <View style={styles.rowBetween}>
-          <Text style={{ color: c.text }}>Pengingat harian</Text>
+          <Text style={{ color: c.text }}>Daily reminder</Text>
           <Switch value={reminderOn} onValueChange={toggleReminder} trackColor={{ true: c.primary }} />
         </View>
         {reminderOn && (
           <Pressable style={[styles.rowBetween, styles.rowTop]} onPress={() => setShowTimePicker(true)}>
-            <Text style={{ color: c.textMuted }}>Waktu pengingat</Text>
+            <Text style={{ color: c.textMuted }}>Reminder time</Text>
             <Text style={{ color: c.primary, fontWeight: '600' }}>{fmt(reminderTime)}</Text>
           </Pressable>
         )}
@@ -120,7 +120,7 @@ export default function AccountScreen() {
         )}
       </View>
 
-      <Text style={styles.section}>TAMPILAN</Text>
+      <Text style={styles.section}>APPEARANCE</Text>
       <View style={styles.segment}>
         {THEME_OPTIONS.map((opt) => {
           const active = mode === opt.key;
@@ -138,7 +138,7 @@ export default function AccountScreen() {
       </View>
 
       <PressableScale style={styles.logout} onPress={confirmLogout}>
-        <Text style={styles.logoutText}>Keluar</Text>
+        <Text style={styles.logoutText}>Log out</Text>
       </PressableScale>
     </View>
   );
@@ -151,7 +151,7 @@ function defaultTime() {
 }
 
 function fmt(d) {
-  return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
 function makeStyles(c) {

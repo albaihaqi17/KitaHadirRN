@@ -1,4 +1,4 @@
-// Layar login. Pengganti LoginActivity.kt.
+// Login screen. Ported from LoginActivity.kt.
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
@@ -21,7 +21,7 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Status biometrik.
+  // Biometric state.
   const [lastUser, setLastUser] = useState(null);
   const [biometricReady, setBiometricReady] = useState(false);
 
@@ -38,7 +38,7 @@ export default function LoginScreen({ navigation }) {
   const handleLogin = async () => {
     if (!username.trim() || !password) {
       haptic.error();
-      Alert.alert('Lengkapi data', 'Masukkan username dan password.');
+      Alert.alert('Missing fields', 'Please enter your username and password.');
       return;
     }
     setLoading(true);
@@ -50,7 +50,7 @@ export default function LoginScreen({ navigation }) {
         await logIn(username.trim());
       } else {
         haptic.error();
-        Alert.alert('Gagal', 'Username atau password salah.');
+        Alert.alert('Failed', 'Incorrect username or password.');
       }
     } finally {
       setLoading(false);
@@ -59,8 +59,8 @@ export default function LoginScreen({ navigation }) {
 
   const handleBiometric = async () => {
     const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: `Masuk sebagai ${lastUser}`,
-      cancelLabel: 'Batal',
+      promptMessage: `Sign in as ${lastUser}`,
+      cancelLabel: 'Cancel',
       disableDeviceFallback: false,
     });
     if (result.success) {
@@ -80,7 +80,7 @@ export default function LoginScreen({ navigation }) {
         KitaHadir
       </Animated.Text>
       <Animated.Text entering={FadeInDown.delay(150).duration(500)} style={styles.subtitle}>
-        Absensi cepat & mudah
+        Quick & easy attendance
       </Animated.Text>
 
       <Animated.View entering={FadeInDown.delay(250).duration(500)} style={{ width: '100%' }}>
@@ -106,20 +106,20 @@ export default function LoginScreen({ navigation }) {
           onPress={handleLogin}
           disabled={loading}
         >
-          <Text style={styles.buttonText}>{loading ? 'Memproses…' : 'Masuk'}</Text>
+          <Text style={styles.buttonText}>{loading ? 'Signing in…' : 'Sign in'}</Text>
         </PressableScale>
 
         {biometricReady && (
           <PressableScale style={styles.bioButton} onPress={handleBiometric}>
             <Ionicons name="finger-print" size={20} color={c.primary} />
-            <Text style={styles.bioText}>Masuk sebagai {lastUser}</Text>
+            <Text style={styles.bioText}>Sign in as {lastUser}</Text>
           </PressableScale>
         )}
       </Animated.View>
 
       <Animated.View entering={FadeIn.delay(400)}>
         <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.link}>Belum punya akun? Daftar</Text>
+          <Text style={styles.link}>Don't have an account? Sign up</Text>
         </TouchableOpacity>
       </Animated.View>
     </View>

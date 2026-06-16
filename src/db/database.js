@@ -1,5 +1,5 @@
-// Lapisan database lokal (SQLite) — pengganti Room/SQLite di versi Android.
-// Memakai expo-sqlite API async (SDK 51+).
+// Local database layer (SQLite) — replaces Room/SQLite in the Android version.
+// Uses the expo-sqlite async API (SDK 51+).
 import * as SQLite from 'expo-sqlite';
 
 let dbPromise = null;
@@ -11,7 +11,7 @@ function getDb() {
   return dbPromise;
 }
 
-// Membuat tabel saat aplikasi pertama dijalankan.
+// Create tables on first app run.
 export async function initDatabase() {
   const db = await getDb();
   await db.execAsync(`
@@ -36,14 +36,14 @@ export async function initDatabase() {
     );
   `);
 
-  // Migrasi: tambah kolom `jenis` (Masuk/Pulang) bila tabel lama belum punya.
+  // Migration: add the `jenis` column (Check In / Check Out) if an old table lacks it.
   const cols = await db.getAllAsync('PRAGMA table_info(attendance)');
   if (!cols.some((col) => col.name === 'jenis')) {
-    await db.execAsync("ALTER TABLE attendance ADD COLUMN jenis TEXT NOT NULL DEFAULT 'Masuk'");
+    await db.execAsync("ALTER TABLE attendance ADD COLUMN jenis TEXT NOT NULL DEFAULT 'Check In'");
   }
 }
 
-// ---- Akun ----
+// ---- Accounts ----
 
 export async function createAccount(username, passwordHash) {
   const db = await getDb();
@@ -70,7 +70,7 @@ export async function authenticate(username, passwordHash) {
   return row != null;
 }
 
-// ---- Absensi ----
+// ---- Attendance ----
 
 export async function insertAttendance(record) {
   const db = await getDb();
@@ -87,7 +87,7 @@ export async function insertAttendance(record) {
       record.latitude,
       record.longitude,
       record.keterangan,
-      record.jenis || 'Masuk',
+      record.jenis || 'Check In',
       new Date().toISOString(),
     ]
   );

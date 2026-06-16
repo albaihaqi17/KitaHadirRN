@@ -1,17 +1,17 @@
-// Menyimpan status login & menyediakannya ke seluruh aplikasi.
-// Pengganti SessionLogin.kt versi Android.
+// Holds the login state and provides it across the app.
+// Ported from SessionLogin.kt (Android version).
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY = 'current_username';
-const LAST_KEY = 'last_username'; // untuk login biometrik
+const LAST_KEY = 'last_username'; // for biometric login
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [username, setUsername] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Pulihkan sesi saat aplikasi dibuka.
+  // Restore the session on app launch.
   useEffect(() => {
     (async () => {
       const saved = await AsyncStorage.getItem(KEY);
@@ -22,12 +22,12 @@ export function AuthProvider({ children }) {
 
   const logIn = async (name) => {
     await AsyncStorage.setItem(KEY, name);
-    await AsyncStorage.setItem(LAST_KEY, name); // ingat user terakhir
+    await AsyncStorage.setItem(LAST_KEY, name); // remember the last user
     setUsername(name);
   };
 
-  // Logout hanya menghapus sesi aktif, TAPI tetap mengingat user terakhir
-  // supaya login biometrik berikutnya tahu harus masuk sebagai siapa.
+  // Logout only clears the active session BUT still remembers the last user
+  // so the next biometric login knows who to sign in as.
   const logOut = async () => {
     await AsyncStorage.removeItem(KEY);
     setUsername(null);
@@ -44,7 +44,7 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-// Ambil username terakhir yang pernah login (dipakai untuk tombol biometrik).
+// Get the last username that logged in (used for the biometric button).
 export async function getLastUsername() {
   return await AsyncStorage.getItem(LAST_KEY);
 }

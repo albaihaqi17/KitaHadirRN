@@ -1,4 +1,4 @@
-// Layar pendaftaran akun. Pengganti RegisterActivity.kt.
+// Sign-up screen. Ported from RegisterActivity.kt.
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, TextInput, StyleSheet, Alert,
@@ -22,19 +22,19 @@ export default function RegisterScreen() {
     const name = username.trim();
     if (!name || password.length < 4) {
       haptic.error();
-      Alert.alert('Tidak valid', 'Username wajib diisi & password minimal 4 karakter.');
+      Alert.alert('Invalid', 'Username is required and password must be at least 4 characters.');
       return;
     }
     if (password !== confirm) {
       haptic.error();
-      Alert.alert('Tidak cocok', 'Konfirmasi password tidak sama.');
+      Alert.alert('Mismatch', 'Password confirmation does not match.');
       return;
     }
 
     const existing = await findAccount(name);
     if (existing) {
       haptic.error();
-      Alert.alert('Gagal', 'Username sudah digunakan.');
+      Alert.alert('Failed', 'Username is already taken.');
       return;
     }
 
@@ -48,10 +48,10 @@ export default function RegisterScreen() {
     <View style={styles.container}>
       <TextInput style={styles.input} placeholder="Username" placeholderTextColor={c.textMuted} autoCapitalize="none" value={username} onChangeText={setUsername} />
       <TextInput style={styles.input} placeholder="Password" placeholderTextColor={c.textMuted} secureTextEntry value={password} onChangeText={setPassword} />
-      <TextInput style={styles.input} placeholder="Ulangi Password" placeholderTextColor={c.textMuted} secureTextEntry value={confirm} onChangeText={setConfirm} />
+      <TextInput style={styles.input} placeholder="Confirm Password" placeholderTextColor={c.textMuted} secureTextEntry value={confirm} onChangeText={setConfirm} />
 
       <PressableScale style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Daftar</Text>
+        <Text style={styles.buttonText}>Sign up</Text>
       </PressableScale>
     </View>
   );

@@ -1,4 +1,4 @@
-// Daftar riwayat absensi milik pengguna. Pengganti HistoryActivity.kt + HistoryAdapter.kt.
+// User's attendance history list. Ported from HistoryActivity.kt + HistoryAdapter.kt.
 import React, { useCallback, useState, useMemo } from 'react';
 import {
   View, Text, FlatList, Image, TouchableOpacity, StyleSheet, Alert,
@@ -24,10 +24,10 @@ export default function HistoryScreen({ navigation }) {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const confirmDelete = (id) => {
-    Alert.alert('Hapus absensi?', 'Tindakan ini tidak bisa dibatalkan.', [
-      { text: 'Batal', style: 'cancel' },
+    Alert.alert('Delete record?', 'This action cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Hapus',
+        text: 'Delete',
         style: 'destructive',
         onPress: async () => { haptic.medium(); await deleteAttendance(id); load(); },
       },
@@ -38,7 +38,7 @@ export default function HistoryScreen({ navigation }) {
     return (
       <View style={styles.empty}>
         <Ionicons name="time-outline" size={48} color={c.textMuted} />
-        <Text style={{ color: c.textMuted, marginTop: 8 }}>Belum ada absensi</Text>
+        <Text style={{ color: c.textMuted, marginTop: 8 }}>No attendance yet</Text>
       </View>
     );
   }
@@ -68,7 +68,9 @@ export default function HistoryScreen({ navigation }) {
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{item.nama}</Text>
-              <Text style={styles.meta}>{new Date(item.tanggal).toLocaleString('id-ID')}</Text>
+              <Text style={styles.meta}>
+                {item.jenis ? `${item.jenis} · ` : ''}{new Date(item.tanggal).toLocaleString('en-US')}
+              </Text>
               <Text style={styles.meta} numberOfLines={1}>{item.lokasi}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={c.textMuted} />

@@ -1,5 +1,5 @@
-// Tombol yang sedikit mengecil saat ditekan, lalu memantul balik (efek spring).
-// Inilah sentuhan "smooth khas iOS" — dipakai ulang di banyak layar.
+// A button that scales down slightly when pressed, then springs back.
+// This is the smooth, iOS-like touch — reused across many screens.
 import React from 'react';
 import { Pressable } from 'react-native';
 import Animated, {

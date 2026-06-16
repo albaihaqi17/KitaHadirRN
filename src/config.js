@@ -1,15 +1,15 @@
-// Konfigurasi geofence (radius kantor).
-// Ganti koordinat di bawah dengan lokasi kantor/kampus Anda.
+// Geofence configuration (office radius).
+// Replace the coordinates below with your office/campus location.
 export const OFFICE = {
   name: 'Hotel Indonesia Kempinski',
-  latitude: -6.1968,     // sama dengan titik yang di-set di emulator
+  latitude: -6.1968,     // matches the point set in the emulator
   longitude: 106.8255,
-  radiusMeters: 300,     // absen hanya boleh dalam radius ini
+  radiusMeters: 300,     // check-in is only allowed within this radius
 };
 
-// Menghitung jarak (meter) antara dua koordinat dengan rumus Haversine.
+// Compute the distance (meters) between two coordinates using the Haversine formula.
 export function distanceMeters(a, b) {
-  const R = 6371000; // radius bumi (meter)
+  const R = 6371000; // earth radius (meters)
   const toRad = (deg) => (deg * Math.PI) / 180;
   const dLat = toRad(b.latitude - a.latitude);
   const dLon = toRad(b.longitude - a.longitude);

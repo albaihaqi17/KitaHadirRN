@@ -1,5 +1,5 @@
-// Layar inti: selfie + lokasi otomatis (peta) + geofence radius kantor + tanggal + keterangan.
-// Pengganti AbsenActivity.kt.
+// Core screen: selfie + auto location (map) + office-radius geofence + date + notes.
+// Ported from AbsenActivity.kt.
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   View, Text, TextInput, StyleSheet, Image, ScrollView, Alert, Platform,
@@ -21,19 +21,19 @@ export default function AbsenScreen() {
   const styles = useMemo(() => makeStyles(c), [c]);
   const { username } = useAuth();
 
-  const [jenis, setJenis] = useState('Masuk'); // Masuk / Pulang
-  const [nama, setNama] = useState(username || '');
-  const [tanggal, setTanggal] = useState(new Date());
+  const [type, setType] = useState('Check In'); // Check In / Check Out
+  const [name, setName] = useState(username || '');
+  const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
-  const [keterangan, setKeterangan] = useState('');
+  const [notes, setNotes] = useState('');
   const [photo, setPhoto] = useState(null);
   const [coords, setCoords] = useState(null);
-  const [alamat, setAlamat] = useState('');
+  const [address, setAddress] = useState('');
   const [loadingLoc, setLoadingLoc] = useState(false);
 
   useEffect(() => { detectLocation(); }, []);
 
-  // Jarak ke kantor & status di dalam/di luar radius.
+  // Distance to office & inside/outside radius status.
   const distance = coords ? distanceMeters(coords, OFFICE) : null;
   const insideRadius = distance != null && distance <= OFFICE.radiusMeters;
 
@@ -42,11 +42,11 @@ export default function AbsenScreen() {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Izin ditolak', 'Aktifkan izin lokasi untuk absen.');
+        Alert.alert('Permission denied', 'Please enable location permission to check in.');
         return;
       }
 
-      // Coba lokasi terkini; kalau gagal/timeout, pakai lokasi terakhir yang diketahui.
+      // Try current location; fall back to last known position on failure/timeout.
       let loc = null;
       try {
         loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -55,28 +55,28 @@ export default function AbsenScreen() {
       }
       if (!loc) {
         Alert.alert(
-          'Lokasi belum tersedia',
-          'Di emulator: buka Extended Controls (⋯) → Location → isi koordinat → SET LOCATION, lalu ketuk "Deteksi lokasi saya" lagi.'
+          'Location unavailable',
+          'On the emulator: open Extended Controls (⋯) → Location → enter coordinates → SET LOCATION, then tap "Detect my location" again.'
         );
         return;
       }
 
       setCoords({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
 
-      // Ubah koordinat ke alamat. Kalau gagal (sering di emulator), tampilkan koordinat saja.
+      // Reverse-geocode to an address. If it fails (common on emulators), show coordinates.
       try {
         const places = await Location.reverseGeocodeAsync(loc.coords);
         if (places.length > 0) {
           const p = places[0];
-          setAlamat([p.name, p.district, p.city, p.region, p.country].filter(Boolean).join(', '));
+          setAddress([p.name, p.district, p.city, p.region, p.country].filter(Boolean).join(', '));
         } else {
-          setAlamat(`${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
+          setAddress(`${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
         }
       } catch (geoErr) {
-        setAlamat(`${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
+        setAddress(`${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
       }
     } catch (e) {
-      Alert.alert('Gagal', 'Tidak bisa mendapatkan lokasi. Periksa GPS/koneksi.');
+      Alert.alert('Failed', 'Could not get your location. Check GPS/connection.');
     } finally {
       setLoadingLoc(false);
     }
@@ -85,7 +85,7 @@ export default function AbsenScreen() {
   const takeSelfie = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Izin ditolak', 'Aktifkan izin kamera.');
+      Alert.alert('Permission denied', 'Please enable camera permission.');
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -101,97 +101,97 @@ export default function AbsenScreen() {
   };
 
   const save = async () => {
-    if (!photo || !nama.trim() || !keterangan.trim() || !coords) {
+    if (!photo || !name.trim() || !notes.trim() || !coords) {
       haptic.error();
-      Alert.alert('Belum lengkap', 'Foto, nama, keterangan, dan lokasi wajib diisi.');
+      Alert.alert('Incomplete', 'Photo, name, notes, and location are all required.');
       return;
     }
     if (!insideRadius) {
       haptic.error();
-      Alert.alert('Di luar lokasi', `Anda berada ${distance} m dari ${OFFICE.name}. Absen hanya dalam radius ${OFFICE.radiusMeters} m.`);
+      Alert.alert('Out of location', `You are ${distance} m from ${OFFICE.name}. Check-in is only allowed within ${OFFICE.radiusMeters} m.`);
       return;
     }
     await insertAttendance({
       owner: username,
-      nama: nama.trim(),
+      nama: name.trim(),
       photo: photo.base64 ? `data:image/jpeg;base64,${photo.base64}` : null,
-      tanggal: tanggal.toISOString(),
-      lokasi: alamat,
+      tanggal: date.toISOString(),
+      lokasi: address,
       latitude: coords.latitude,
       longitude: coords.longitude,
-      keterangan: keterangan.trim(),
-      jenis,
+      keterangan: notes.trim(),
+      jenis: type,
     });
     haptic.success();
-    Alert.alert('Berhasil', `Absen ${jenis} berhasil. Tunggu info selanjutnya ya!`);
+    Alert.alert('Success', `${type} recorded. See you next time!`);
     setPhoto(null);
-    setKeterangan('');
-    setTanggal(new Date());
+    setNotes('');
+    setDate(new Date());
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 16 }}>
-      <Text style={styles.label}>JENIS ABSEN</Text>
+      <Text style={styles.label}>ATTENDANCE TYPE</Text>
       <View style={styles.segment}>
-        {['Masuk', 'Pulang'].map((j) => {
-          const active = jenis === j;
+        {['Check In', 'Check Out'].map((j) => {
+          const active = type === j;
           return (
             <PressableScale
               key={j}
               style={[styles.segmentItem, active && { backgroundColor: c.primary }]}
-              onPress={() => { haptic.light(); setJenis(j); }}
+              onPress={() => { haptic.light(); setType(j); }}
             >
               <Ionicons
-                name={j === 'Masuk' ? 'log-in-outline' : 'log-out-outline'}
+                name={j === 'Check In' ? 'log-in-outline' : 'log-out-outline'}
                 size={18}
                 color={active ? '#fff' : c.text}
               />
-              <Text style={[styles.segmentText, { color: active ? '#fff' : c.text }]}>Absen {j}</Text>
+              <Text style={[styles.segmentText, { color: active ? '#fff' : c.text }]}>{j}</Text>
             </PressableScale>
           );
         })}
       </View>
 
-      <Text style={styles.label}>FOTO SELFIE</Text>
+      <Text style={styles.label}>SELFIE PHOTO</Text>
       <PressableScale style={styles.photoBox} onPress={takeSelfie}>
         {photo ? (
           <Image source={{ uri: photo.uri }} style={styles.photo} />
         ) : (
           <View style={{ alignItems: 'center' }}>
             <Ionicons name="camera" size={32} color={c.primary} />
-            <Text style={{ color: c.primary, marginTop: 6 }}>Ketuk untuk ambil foto</Text>
+            <Text style={{ color: c.primary, marginTop: 6 }}>Tap to take a photo</Text>
           </View>
         )}
       </PressableScale>
 
-      <Text style={styles.label}>DATA</Text>
-      <TextInput style={styles.input} placeholder="Nama" placeholderTextColor={c.textMuted} value={nama} onChangeText={setNama} />
+      <Text style={styles.label}>DETAILS</Text>
+      <TextInput style={styles.input} placeholder="Name" placeholderTextColor={c.textMuted} value={name} onChangeText={setName} />
 
       <PressableScale style={styles.input} onPress={() => setShowPicker(true)}>
-        <Text style={{ color: c.text }}>{tanggal.toLocaleString('id-ID')}</Text>
+        <Text style={{ color: c.text }}>{date.toLocaleString('en-US')}</Text>
       </PressableScale>
       {showPicker && (
         <DateTimePicker
-          value={tanggal}
+          value={date}
           mode="datetime"
-          onChange={(e, d) => { setShowPicker(Platform.OS === 'ios'); if (d) setTanggal(d); }}
+          onChange={(e, d) => { setShowPicker(Platform.OS === 'ios'); if (d) setDate(d); }}
         />
       )}
 
       <TextInput
         style={[styles.input, { height: 70 }]}
-        placeholder="Keterangan"
+        placeholder="Notes"
         placeholderTextColor={c.textMuted}
         multiline
-        value={keterangan}
-        onChangeText={setKeterangan}
+        value={notes}
+        onChangeText={setNotes}
       />
 
-      <Text style={styles.label}>LOKASI</Text>
+      <Text style={styles.label}>LOCATION</Text>
       <View style={styles.card}>
         <Text style={{ marginBottom: 8, color: c.text }}>
           <Ionicons name="location" size={14} color={c.primary} />{' '}
-          {loadingLoc ? 'Mendeteksi lokasi…' : (alamat || 'Lokasi belum terdeteksi')}
+          {loadingLoc ? 'Detecting location…' : (address || 'Location not detected')}
         </Text>
 
         {distance != null && (
@@ -199,8 +199,8 @@ export default function AbsenScreen() {
             <Ionicons name={insideRadius ? 'checkmark-circle' : 'alert-circle'} size={14} color="#fff" />
             <Text style={styles.badgeText}>
               {insideRadius
-                ? `Dalam radius ${OFFICE.name} (${distance} m)`
-                : `Di luar radius — ${distance} m dari ${OFFICE.name}`}
+                ? `Within ${OFFICE.name} radius (${distance} m)`
+                : `Out of radius — ${distance} m from ${OFFICE.name}`}
             </Text>
           </View>
         )}
@@ -211,7 +211,7 @@ export default function AbsenScreen() {
             region={{ ...coords, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
             pointerEvents="none"
           >
-            <Marker coordinate={coords} title="Lokasi Anda" />
+            <Marker coordinate={coords} title="Your location" />
             <Marker coordinate={OFFICE} title={OFFICE.name} pinColor="blue" />
             <Circle
               center={OFFICE}
@@ -223,7 +223,7 @@ export default function AbsenScreen() {
         )}
         {!coords && !loadingLoc && (
           <PressableScale onPress={detectLocation}>
-            <Text style={{ color: c.primary }}>Deteksi lokasi saya</Text>
+            <Text style={{ color: c.primary }}>Detect my location</Text>
           </PressableScale>
         )}
       </View>
@@ -233,7 +233,7 @@ export default function AbsenScreen() {
         onPress={save}
       >
         <Text style={styles.buttonText}>
-          {insideRadius ? `Kirim Absen ${jenis}` : 'Absen tidak tersedia di sini'}
+          {insideRadius ? `Submit ${type}` : 'Check-in not available here'}
         </Text>
       </PressableScale>
     </ScrollView>

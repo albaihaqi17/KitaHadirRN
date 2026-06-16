@@ -1,4 +1,4 @@
-// Kalender kehadiran bulanan. Hari yang ada absensinya ditandai titik.
+// Monthly attendance calendar. Days with attendance are marked with a dot.
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -9,9 +9,9 @@ import { getAttendanceByOwner } from '../db/database';
 import { haptic } from '../utils/haptics';
 import { useAuth } from '../context/AuthContext';
 
-const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'];
 
 const dayKey = (y, m, d) =>
   `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -28,7 +28,7 @@ export default function CalendarScreen() {
     (async () => setRecords(await getAttendanceByOwner(username)))();
   }, [username]));
 
-  // Map hari -> jumlah absensi pada bulan yang ditampilkan.
+  // Map day -> attendance count for the displayed month.
   const counts = useMemo(() => {
     const map = {};
     records.forEach((r) => {
@@ -43,7 +43,7 @@ export default function CalendarScreen() {
   const daysInMonth = new Date(cursor.year, cursor.month + 1, 0).getDate();
   const today = new Date();
 
-  // Susun sel kalender (kotak kosong untuk hari sebelum tanggal 1).
+  // Build calendar cells (empty slots before the 1st).
   const cells = [];
   for (let i = 0; i < firstWeekday; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
@@ -112,9 +112,9 @@ export default function CalendarScreen() {
         <Text style={{ color: c.text }}>
           {selectedKey
             ? (counts[selectedKey]
-                ? `Tanggal ${selected}: ${counts[selectedKey]} absensi`
-                : `Tanggal ${selected}: tidak ada absensi`)
-            : `${presentDays} hari hadir di bulan ini`}
+                ? `Day ${selected}: ${counts[selectedKey]} record(s)`
+                : `Day ${selected}: no attendance`)
+            : `${presentDays} day(s) present this month`}
         </Text>
       </Animated.View>
     </ScrollView>

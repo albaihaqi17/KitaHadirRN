@@ -1,5 +1,5 @@
-// Sistem tema terang & gelap.
-// Bisa diatur dari dalam aplikasi (Sistem / Terang / Gelap) dan tersimpan di perangkat.
+// Light & dark theme system.
+// Controllable from inside the app (System / Light / Dark) and persisted on the device.
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -36,10 +36,10 @@ const KEY = 'theme_mode';
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const system = useColorScheme();              // tema perangkat
+  const system = useColorScheme();              // device theme
   const [mode, setModeState] = useState('system'); // 'system' | 'light' | 'dark'
 
-  // Pulihkan pilihan tema saat aplikasi dibuka.
+  // Restore the saved theme choice on app launch.
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => { if (v) setModeState(v); });
   }, []);
@@ -49,7 +49,7 @@ export function ThemeProvider({ children }) {
     AsyncStorage.setItem(KEY, m);
   };
 
-  // Tema efektif: kalau 'system', ikuti perangkat.
+  // Effective theme: when 'system', follow the device.
   const effective = mode === 'system' ? (system === 'dark' ? 'dark' : 'light') : mode;
   const colors = effective === 'dark' ? darkColors : lightColors;
 
@@ -60,12 +60,12 @@ export function ThemeProvider({ children }) {
   );
 }
 
-// Hook lengkap (warna + pengatur mode) — dipakai di layar Akun.
+// Full hook (colors + mode setter) — used on the Account screen.
 export function useTheme() {
   return useContext(ThemeContext);
 }
 
-// Hook ringkas (hanya warna) — dipakai di semua layar lain.
+// Lightweight hook (colors only) — used on every other screen.
 export function useColors() {
   return useContext(ThemeContext).colors;
 }

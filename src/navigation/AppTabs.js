@@ -1,4 +1,4 @@
-// Navigasi tab utama setelah login. Pengganti BottomNavigation di MainActivity.kt.
+// Main tab navigation after login. Ported from BottomNavigation in MainActivity.kt.
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -14,12 +14,12 @@ import AccountScreen from '../screens/AccountScreen';
 const Tab = createBottomTabNavigator();
 const HistoryStack = createNativeStackNavigator();
 
-// Tab "Riwayat" punya stack sendiri agar bisa membuka halaman Detail.
+// The "History" tab has its own stack so it can open the Detail page.
 function HistoryStackScreen() {
   return (
     <HistoryStack.Navigator>
-      <HistoryStack.Screen name="Riwayat" component={HistoryScreen} />
-      <HistoryStack.Screen name="Detail" component={AttendanceDetailScreen} options={{ title: 'Detail Absensi' }} />
+      <HistoryStack.Screen name="History" component={HistoryScreen} />
+      <HistoryStack.Screen name="Detail" component={AttendanceDetailScreen} options={{ title: 'Attendance Detail' }} />
     </HistoryStack.Navigator>
   );
 }
@@ -35,20 +35,20 @@ export default function AppTabs() {
         headerStyle: { backgroundColor: c.bg },
         headerTintColor: c.text,
         tabBarIcon: ({ color, size }) => {
-          const icons = { Beranda: 'home', Absen: 'camera', RiwayatTab: 'time', Kalender: 'calendar', Akun: 'person' };
+          const icons = { Home: 'home', Attendance: 'camera', HistoryTab: 'time', Calendar: 'calendar', Account: 'person' };
           return <Ionicons name={icons[route.name]} size={size} color={color} />;
         },
       })}
     >
-      <Tab.Screen name="Beranda" component={DashboardScreen} />
-      <Tab.Screen name="Absen" component={AbsenScreen} />
+      <Tab.Screen name="Home" component={DashboardScreen} />
+      <Tab.Screen name="Attendance" component={AbsenScreen} />
       <Tab.Screen
-        name="RiwayatTab"
+        name="HistoryTab"
         component={HistoryStackScreen}
-        options={{ headerShown: false, title: 'Riwayat' }}
+        options={{ headerShown: false, title: 'History' }}
       />
-      <Tab.Screen name="Kalender" component={CalendarScreen} />
-      <Tab.Screen name="Akun" component={AccountScreen} />
+      <Tab.Screen name="Calendar" component={CalendarScreen} />
+      <Tab.Screen name="Account" component={AccountScreen} />
     </Tab.Navigator>
   );
 }

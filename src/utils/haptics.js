@@ -1,5 +1,5 @@
-// Pembungkus getaran halus (haptic feedback) ala iOS.
-// Dibungkus try/catch agar aman di perangkat yang tidak mendukung.
+// Wrapper around iOS-style haptic feedback.
+// Guarded so it is safe on devices that don't support it.
 import * as Haptics from 'expo-haptics';
 
 export const haptic = {

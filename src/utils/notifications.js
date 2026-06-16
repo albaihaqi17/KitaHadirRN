@@ -1,7 +1,7 @@
-// Pengingat absen harian via notifikasi lokal (expo-notifications).
+// Daily attendance reminder via local notifications (expo-notifications).
 import * as Notifications from 'expo-notifications';
 
-// Tampilkan notifikasi walau aplikasi sedang dibuka.
+// Show the notification even while the app is open.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -18,13 +18,13 @@ export async function requestNotificationPermission() {
   return req.status === 'granted';
 }
 
-// Jadwalkan pengingat harian pada jam:menit tertentu (mengulang tiap hari).
+// Schedule a daily reminder at a given hour:minute (repeats every day).
 export async function scheduleDailyReminder(hour, minute) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'KitaHadir',
-      body: 'Jangan lupa absen hari ini ya! 📍',
+      body: "Don't forget to check in today! 📍",
       sound: true,
     },
     trigger: {

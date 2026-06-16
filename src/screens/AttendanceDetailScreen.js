@@ -1,4 +1,4 @@
-// Detail satu catatan absensi: foto besar, info lengkap, dan peta lokasi.
+// Single attendance record detail: large photo, full info, and location map.
 import React, { useMemo } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -20,10 +20,11 @@ export default function AttendanceDetailScreen({ route }) {
       )}
 
       <Animated.View entering={FadeInDown.delay(100).duration(450)} style={styles.card}>
-        <Info label="Nama" value={record.nama} c={c} />
-        <Info label="Tanggal" value={new Date(record.tanggal).toLocaleString('id-ID')} c={c} />
-        <Info label="Keterangan" value={record.keterangan} c={c} />
-        <Info label="Lokasi" value={record.lokasi} c={c} last />
+        <Info label="Name" value={record.nama} c={c} />
+        {record.jenis ? <Info label="Type" value={record.jenis} c={c} /> : null}
+        <Info label="Date" value={new Date(record.tanggal).toLocaleString('en-US')} c={c} />
+        <Info label="Notes" value={record.keterangan} c={c} />
+        <Info label="Location" value={record.lokasi} c={c} last />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(200).duration(450)}>

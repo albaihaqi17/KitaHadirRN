@@ -1,5 +1,5 @@
-// Mengubah password menjadi hash SHA-256 supaya tidak disimpan sebagai teks polos.
-// (Versi Android menyimpan password apa adanya — ini perbaikan keamanan.)
+// Hashes a password with SHA-256 so it is never stored as plain text.
+// (The Android version stored passwords as-is — this is a security improvement.)
 import * as Crypto from 'expo-crypto';
 
 export async function hashPassword(password) {
