@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "KitaHadir",
+    "slug": "kitahadir",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#2563EB"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.haqi.kitahadir",
+      "infoPlist": {
+        "NSCameraUsageDescription": "KitaHadir butuh kamera untuk foto selfie saat absen.",
+        "NSLocationWhenInUseUsageDescription": "KitaHadir butuh lokasi untuk mencatat tempat absen.",
+        "NSFaceIDUsageDescription": "KitaHadir memakai Face ID untuk login cepat & aman."
+      }
+    },
+    "android": {
+      "package": "com.haqi.kitahadir",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "KitaHadir butuh lokasi untuk mencatat tempat absen."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "KitaHadir butuh kamera untuk foto selfie saat absen."
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "KitaHadir memakai Face ID untuk login cepat & aman."
+        }
+      ],
+      "expo-notifications"
+    ]
+  }
+}
